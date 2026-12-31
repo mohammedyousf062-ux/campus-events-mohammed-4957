@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use App\Http\Requests\StoreEventRequest;
 use App\Http\Requests\UpdateEventRequest;
 use App\Models\Category;
@@ -9,12 +10,19 @@ use App\Models\Event;
 
 class EventController extends Controller
 {
-    public function index()
-    {
-        $events = Event::with('category')->orderBy('event_date')->get();
+   public function index(Request $request)
+{
+    $events = Event::with('category')
+        ->when($request->category_id, function ($query, $id) {
+            $query->where('category_id', $id);
+        })
+        ->orderBy('event_date')
+        ->get();
 
-        return view('events.index', compact('events'));
-    }
+    $categories = Category::orderBy('name')->get();
+
+    return view('events.index', compact('events', 'categories'));
+}
 
     public function create()
     {

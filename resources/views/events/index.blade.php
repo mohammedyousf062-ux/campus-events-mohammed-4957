@@ -4,6 +4,17 @@
     <h1>Events</h1>
     <a href="{{ route('events.create') }}" class="btn btn-primary mb-3">Add event</a>
 
+    <form method="GET" action="{{ route('events.index') }}" class="mb-3">
+        <select name="category_id" class="form-select" onchange="this.form.submit()">
+            <option value="">All categories</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}" @selected(request('category_id') == $category->id)>
+                    {{ $category->name }}
+                </option>
+            @endforeach
+        </select>
+    </form>
+
     @if ($events->isEmpty())
         <p>No events yet.</p>
     @else
